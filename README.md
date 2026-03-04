@@ -49,16 +49,17 @@ Add MCP Server in the `.vscode\mcp.json` file with the following content:
 
 ```json
 {
-  "servers": {
-    "opengrok": {
-      "command": "java",
-      "args": [
-        "-jar", 
-        "D:\\ConfluenceCrawler_java\\opengrok-mcp\\target\\opengrok-mcp-0.0.1-SNAPSHOT.jar",
-        "--opengrok.base-url=http://localhost:8080/source"
-      ]
-    }
-  }
+   "servers": {
+      "opengrok": {
+         "command": "java",
+         "args": [
+            "-jar",
+            "D:\\ConfluenceCrawler_java\\opengrok-mcp\\target\\opengrok-mcp-0.0.1-SNAPSHOT.jar",
+            "--spring.profiles.active=copilot",
+            "--opengrok.base-url=http://localhost:8080/source"
+         ]
+      }
+   }
 }
 ```
 With `"--opengrok.base-url=http://localhost:8080/source"` we are passing the OpenGrok base URL as a 

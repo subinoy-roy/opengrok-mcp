@@ -19,23 +19,49 @@ public class OpenGrokMcpTools {
 
     private final RestClient restClient = RestClient.create();
 
-    @Tool(description = "Search OpenGrok for code, symbols, or file names")
+    @Tool(description = """
+    Search for source code, class names, method names, SQL table names, 
+    or any text across all repositories in OpenGrok.
+    Use this when asked to find where something is defined, used, or referenced.
+    Examples: finding a Java class, locating a stored procedure, 
+    finding all usages of a database table like VEHICLE_STATUS.
+    """)
     public String searchCode(
-            @ToolParam(description = "Search query") String query,
-            @ToolParam(description = "Project/repo to search (optional)") String project,
-            @ToolParam(description = "Search type: full, def, symbol, file, path") String type)
+            @ToolParam(description = """
+                    The search term. Can be a class name, method name, SQL table/column name,
+                    or any keyword. Do NOT include wildcards — OpenGrok handles that automatically.
+                    """) String query,
+            @ToolParam(description = """
+                    Optional. The specific project/repository to search in.
+                    Projects should be comma-separated if multiple. For example: 'projectA,projectB'.
+                    If not provided, searches all projects.
+                    """) String projects,
+            @ToolParam(description = """
+                    Search type. Use:
+                    - 'full'   for general full-text search (default)
+                    - 'def'    to find where something is DEFINED (class, method, variable)
+                    - 'symbol' to find all USAGES of a symbol
+                    - 'path'   to search by FILE PATH
+                    """) String type)
             throws URISyntaxException {
-
         logger.info("Searching OpenGrok for: {} in {} Search Type: {} ",
-                query, (project != null) ? project : "all projects", (type != null) ? type : "full");
+                query, (projects != null) ? projects : "all projects", (type != null) ? type : "full");
 
         String searchType = (type == null) ? "full" : type;
         UriComponentsBuilder uri = UriComponentsBuilder
                 .fromUri(new URI(baseUrl + "/api/v1/search"))
                 .queryParam(searchType, query);
 
-        if (project != null && !project.isBlank()) {
-            uri.queryParam("project", project);
+        if (projects != null && !projects.isBlank()) {
+            if(projects.contains(",")) {
+              // If multiple projects are provided, split and add each as a separate query parameter
+              String[] projectArray = projects.split(",");
+              for(String project : projectArray) {
+                  uri.queryParam("projects", project.trim());
+              }
+            } else {
+                uri.queryParam("projects", projects);
+            }
         }
 
         String response = restClient.get()
